@@ -34,3 +34,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .theme-choice strong{display:block;margin-bottom:5px}
 .theme-description{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
 .theme-swatches{display:flex;gap:6px;margin-top:8px}.theme-swatches span{display:block;width:28px;height:22px;border:1px solid #8a8a8a;border-radius:5px}
+
+/* Home, Strumenti, Impostazioni */
+.hd-actions{display:flex;align-items:center;gap:10px}
+#settings{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center}
+#settings[aria-current=page]{background:var(--accent-soft,#f8e7e1);color:var(--on-soft,var(--red))}
+.hero.compact{padding:16px 20px;margin-bottom:12px}
+.hero.compact h1{font-size:26px;margin:4px 0}
+.hero.compact p{margin:4px 0}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;min-height:96px}
+.tool .ic,.shortcut .ic{font-size:22px;line-height:1;color:var(--accent,var(--red))}
+.tool .tl{font-weight:700}
+.tool small{color:var(--muted);font-size:12px}
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.shortcut{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:12px;min-width:0}
+.progress-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;text-align:left;margin:4px 0;padding:8px 0;border:0;background:transparent}
+.progress-row progress{grid-column:1/-1}
