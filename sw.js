@@ -1,4 +1,4 @@
-const CACHE='tabi-shell-v17';const SHELL=['./','./index.html','./style.css','./appearance.js','./app.js','./merge.js','./cloud.js','./cloud-config.js','./guide-data.js','./features.js','./views.js','./manifest.webmanifest','./icon.svg'];
+const CACHE='tabi-shell-v18';const SHELL=['./','./index.html','./style.css','./appearance.js','./app.js','./merge.js','./cloud.js','./cloud-config.js','./guide-data.js','./features.js','./views.js','./manifest.webmanifest','./icon.svg'];
 const NETWORK_TIMEOUT=4000;
 const timed=request=>new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error('timeout')),NETWORK_TIMEOUT);fetch(request).then(r=>{clearTimeout(t);resolve(r)},e=>{clearTimeout(t);reject(e)})});
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
