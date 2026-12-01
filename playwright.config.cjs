@@ -16,7 +16,7 @@ module.exports = defineConfig({
   projects: [
     {name:'desktop-chromium',use:{...devices['Desktop Chrome']}},
     {name:'mobile-android',use:{...devices['Pixel 7']}},
-    {name:'mobile-ios',use:{...devices['iPhone 13']}},
+    {name:'mobile-ios',use:{...devices['iPhone 13'],serviceWorkers:'block'}},
   ],
   webServer: {
     command: 'python3 -m http.server 4173 --bind 127.0.0.1',

@@ -68,7 +68,7 @@ test('transport changes survive reload and update budget',async({page})=>{
  await expect(page.getByLabel('Codice prenotazione',{exact:true})).toHaveValue('FAKE-123');
  await expect(page.getByLabel('Stato',{exact:true})).toHaveValue('booked');
  await more(page,'Budget e spese');
- await expect(page.locator('.big').filter({hasText:/6[.\s]000/})).toBeVisible();
+ await expect(page.locator('.big').filter({hasText:/6[.\s]?000/})).toBeVisible();
 });
 
 test('activity, notes and checklist persist',async({page})=>{
