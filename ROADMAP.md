@@ -18,3 +18,8 @@ Feature-complete release candidate. Calendar-anchored activities and birthday ti
 
 ## v1.1
 Merge a tre vie delle modifiche cloud con id stabili, sessione cloud opzionalmente persistente, copie automatiche ripristinabili, validazione import più rigorosa, service worker con timeout di rete, CI Playwright funzionante. Ancora aperti: validazione su dispositivo reale e API esterne reali.
+
+## Suica
+- Fase A (fatta): registro manuale nella PWA, dati nel JSON del viaggio (sync e backup inclusi).
+- Fase B: lettore FeliCa nativo Android (NfcF, servizio storico 0x090F) che esporta le ultime transazioni nel formato di import. Verificato che la Suica fisica viene riconosciuta dal Galaxy S25.
+- Ricarica con carta o Google Pay: non fattibile per una Suica fisica in un'app terza (scrittura con chiavi JR East); resta stazione/macchine.
