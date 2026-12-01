@@ -12,3 +12,6 @@ Dashboard finanziaria avanzata esclusa. Mantenere il registro spese attuale.
 
 ## v0.8 implementation
 Map with optional online tiles and local list; safe final-Tokyo swaps and activity editing; Fuji forecast comparison; three passports; in-app booking reminders. Financial dashboard remains excluded. Browser CI and real-device validation are still required before v1.0.
+
+## v1.0 RC1
+Feature-complete release candidate. Calendar-anchored activities and birthday titles survive swaps, the Alpine monitor shows weather and plan B, and hotel pins use private trip data rather than hardcoded hotel details. Automated unit and browser regression tests are included. Real device, deployment and real external API checks remain open.
