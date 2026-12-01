@@ -1,7 +1,7 @@
 // Copia in www/ solo gli asset web dell'app (allow-list): niente test, supabase/, docs o file di sviluppo.
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, ".."), out = path.join(root, "www");
-const files = ["index.html","style.css","manifest.webmanifest","icon.svg","sw.js","appearance.js","merge.js","cloud-config.js","cloud.js","guide-data.js","features.js","views.js","app.js"];
+const files = ["index.html","style.css","manifest.webmanifest","icon.svg","sw.js","appearance.js","merge.js","cloud-config.js","cloud.js","guide-data.js","features.js","views.js","iccard.js","app.js"];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 for (const f of files) {
