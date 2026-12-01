@@ -69,7 +69,7 @@ function appearanceCard(){
  draw();return card(h("Aspetto"),p("Scegli una palette e la luminosità. La preferenza resta su questo browser e non modifica il viaggio condiviso.","muted"),mode,box)
 }
 
-const toolList=[["map","◉","Mappa","Luoghi e indicazioni"],["budget","¥","Budget e spese","Spese e totali"],["checklist","✓","Preparativi","Prima di partire"],["weather","☀","Meteo","Per destinazione"],["trip","✈","Voli, hotel e contatti","Dati del viaggio"],["practical","⏰","Promemoria e scadenze","Vendite e verifiche"],["passport","印","Collezioni","Goshuin, cibo, shopping"],["fuji","▲","Monte Fuji","Confronto e piano B"],["suica","交","Suica","Saldo e movimenti"]];
+const toolList=[["map","◉","Mappa","Luoghi e indicazioni"],["budget","¥","Budget e spese","Spese e totali"],["checklist","✓","Preparativi","Prima di partire"],["weather","☀","Meteo","Per destinazione"],["trip","✈","Voli, hotel e contatti","Dati del viaggio"],["practical","◷","Promemoria e scadenze","Vendite e verifiche"],["passport","印","Collezioni","Goshuin, cibo, shopping"],["fuji","▲","Monte Fuji","Confronto e piano B"],["suica","交","Suica","Saldo e movimenti"]];
 const homeTools=[toolList[0],["budget","¥","Budget"],["checklist","✓","Preparativi"],["weather","☀","Meteo"]];
 const toolScreens=toolList.map(t=>t[0]);
 const names={itinerary:"Itinerario",transport:"Trasporti",explore:"Esplora",tools:"Strumenti",settings:"Impostazioni",weather:"Meteo",budget:"Budget",checklist:"Preparativi",trip:"Viaggio",cloud:"Cloud",map:"Mappa",passport:"Collezioni",fuji:"Monte Fuji",practical:"Promemoria",suica:"Suica"};
