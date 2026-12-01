@@ -47,7 +47,7 @@ class MainActivity : Activity() {
                 status.text = "NFC disattivato. Attivalo nelle impostazioni."
                 startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
             }
-            else -> nfc.enableReaderMode(this, { tag -> read(tag) }, NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK, null)
+            else -> nfc.enableReaderMode(this, { tag -> read(tag) }, NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK, null)
         }
     }
 
@@ -58,8 +58,11 @@ class MainActivity : Activity() {
 
     // Runs on a binder thread: only talk to the card here, then hand the result to the UI thread.
     private fun read(tag: Tag) {
+        val techs = tag.techList.joinToString { it.substringAfterLast('.') }
+        val idHex = tag.id.joinToString("") { "%02X".format(it) }
+        runOnUiThread { status.text = "Carta rilevata\nTecnologie: $techs\nID: $idHex"; list.text = "" }
         val nfcF = NfcF.get(tag)
-        if (nfcF == null) { runOnUiThread { status.text = "Carta non FeliCa (NFC-F): non è una Suica." }; return }
+        if (nfcF == null) { runOnUiThread { status.append("\nNon è FeliCa (NFC-F): non è una Suica.") }; return }
         try {
             nfcF.connect()
             nfcF.timeout = 3000
@@ -72,9 +75,9 @@ class MainActivity : Activity() {
             val out = SuicaHistory.toJson(reading)
             runOnUiThread { show(reading, out) }
         } catch (e: FeliCaException) {
-            runOnUiThread { status.text = e.message }
-        } catch (e: Exception) {
-            runOnUiThread { status.text = "Lettura non riuscita: tieni la carta ferma e riprova. (${e.javaClass.simpleName})" }
+            runOnUiThread { status.append("\n" + e.message) }
+        } catch (e: Throwable) {
+            runOnUiThread { status.append("\nLettura non riuscita: ${e.javaClass.simpleName}: ${e.message}") }
         } finally {
             try { nfcF.close() } catch (_: Exception) {}
         }
@@ -83,7 +86,7 @@ class MainActivity : Activity() {
     private fun show(r: SuicaReading, out: String) {
         json = out
         save.isEnabled = true
-        status.text = "Letta: ${r.entries.size} movimenti"
+        status.append("\nLetta: ${r.entries.size} movimenti")
         balance.text = "¥${r.balance}"
         list.text = r.entries.joinToString("\n") { "${it.date} ${if (it.type == "topup") "+" else "-"}${it.amount}  ${it.text}" }
     }
