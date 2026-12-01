@@ -29,11 +29,22 @@ test('Suica ledger tracks balance, budget link, alignment and persistence',async
  const trip=await page.evaluate(()=>JSON.parse(localStorage.getItem('tabi-trip-v1')));
  expect(trip.expenses.some(x=>x.name.startsWith('Ricarica Suica')&&x.cost===3000&&x.currency==='JPY')).toBe(true);
 });
-test('Suica import aligns the balance read from the card',async({page})=>{
+test('Suica import sets the opening balance on a fresh card instead of a correction',async({page})=>{
+ const file={balance:207,entries:[{date:'2099-05-19',type:'ride',amount:230,text:'Suica #2 bus'},{date:'2099-05-20',type:'ride',amount:100,text:'Suica #3 bus'}]};
+ await page.getByLabel('Importa movimenti Suica').setInputFiles({name:'suica.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+ await expect(page.locator('#notice')).toContainText('saldo iniziale impostato');
+ await expect(page.locator('.big')).toContainText(/207/);
+ await expect(page.getByRole('heading',{name:'Correzione',level:3})).toHaveCount(0);
+ const card=await page.evaluate(()=>JSON.parse(localStorage.getItem('tabi-trip-v1')).suica.cards[0]);
+ expect(card.opening).toBe(537);
+ expect(card.entries.some(e=>e.type==='adjust')).toBe(false);
+});
+test('Suica import falls back to a correction when the history cannot be explained by an opening balance',async({page})=>{
  const file={balance:207,entries:[{date:'2099-05-19',type:'topup',amount:2000,text:'Suica #1'},{date:'2099-05-19',type:'ride',amount:230,text:'Suica #2 bus'}]};
  await page.getByLabel('Importa movimenti Suica').setInputFiles({name:'suica.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await expect(page.locator('#notice')).toContainText('saldo allineato');
  await expect(page.locator('.big')).toContainText(/207/);
+ await expect(page.getByRole('heading',{name:'Correzione',level:3})).toHaveCount(1);
 });
 test('Suica import skips duplicates and invalid rows',async({page})=>{
  const rows=[{date:'2099-05-19',type:'ride',amount:180,text:'A-B'},{date:'2099-05-19',type:'ride',amount:180,text:'A-B'},{date:'bad',type:'ride',amount:1}];

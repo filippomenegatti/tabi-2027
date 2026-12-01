@@ -39,6 +39,15 @@ const checks=(function runChecks(F){
   const again=F.suicaImport(s,[{date:"2099-05-12",type:"ride",amount:180,text:"A-B"}],id);check(again.added===0&&again.skipped===1,"Suica: import idempotente");
   const led=F.suicaLedger(s);check(led.at(-1).balance===F.suicaBalance(s),"Suica: registro coerente col saldo");
   check(new Set(s.entries.map(e=>e.id)).size===s.entries.length,"Suica: id unici")}
+ {let n=0;const id=()=>"a"+(++n),rows=[{date:"2099-05-10",type:"ride",amount:240,text:"a"},{date:"2099-05-11",type:"topup",amount:2000,text:"b"},{date:"2099-05-12",type:"ride",amount:230,text:"c"}];
+  const fresh=F.suicaStore({}).cards[0];F.suicaImport(fresh,rows,id);const r=F.suicaAlign(fresh,1800,true,"2099-06-01",id());
+  check(r.ok&&r.opening===270&&F.suicaBalance(fresh)===1800&&!fresh.entries.some(e=>e.type==="adjust"),"Suica: prima lettura imposta il saldo iniziale, senza correzione");
+  check(F.suicaLedger(fresh).every(x=>x.balance>=0),"Suica: saldi intermedi non negativi");
+  const used=F.suicaStore({}).cards[0];F.suicaAdd(used,{date:"2099-05-01",type:"topup",amount:500},id());F.suicaImport(used,rows,id);const r2=F.suicaAlign(used,100,false,"2099-06-01",id());
+  check(r2.ok&&r2.opening===undefined&&used.entries.at(-1).type==="adjust"&&F.suicaBalance(used)===100,"Suica: carta con storico usa la correzione");
+  const impossible=F.suicaStore({}).cards[0];F.suicaImport(impossible,[{date:"2099-05-10",type:"topup",amount:3000,text:"x"}],id);const r3=F.suicaAlign(impossible,500,true,"2099-06-01",id());
+  check(r3.ok&&r3.opening===undefined&&F.suicaBalance(impossible)===500,"Suica: saldo iniziale impossibile ricade sulla correzione");
+  check(!F.suicaAlign(fresh,-5,true,"2099-06-01",id()).ok,"Suica: saldo letto non valido rifiutato")}
  check(F.extras(fixture).goshuin.length===0,"compatibilità schema storico");
  F.extras(fixture).food.push({name:"Soba"});check(F.extras(fixture).food.length===1,"registro non azzerato");
  return tests;
