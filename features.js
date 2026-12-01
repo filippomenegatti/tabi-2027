@@ -10,7 +10,7 @@ window.TABI_FEATURES = (function createTabiFeatures(){
  function distance(a,b){const r=Math.PI/180,dy=(b.lat-a.lat)*r,dx=(b.lon-a.lon)*r;const v=Math.sin(dy/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dx/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,v))))}
  const flexibleDay=d=>/^tokyoii(?:$|[^i])/.test(normalize(d?.base));
  function fixedDate(a){return typeof a.fixedDate==="boolean"?a.fixedDate:/compleanno|preparazion\w*\s+(?:(?:dei|delle)\s+)?(?:bagagl|valig)/i.test(a.text||"")}
- function hotelList(trip,dayId){const d=trip.days.find(x=>x.id===dayId);return (trip.hotels||[]).filter(x=>!d||(x.base&&normalize(d.base).startsWith(normalize(x.base)))||(x.name&&normalize(d.base)===normalize(x.name)))}
+ function hotelList(trip,dayId){const d=trip.days.find(x=>x.id===dayId);return (trip.hotels||[]).filter(x=>!d||(x.base&&normalize(String(d.base||"").split("·")[0])===normalize(x.base))||(x.name&&normalize(d.base)===normalize(x.name)))}
  function mapPoints(trip,dayId,cat,guide={}){
   const ds=trip.days.filter(d=>!dayId||d.id===dayId),out=new Map();
   function add(name,kind,p,day){if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lon))return;const key=kind+":"+normalize(name);if(!out.has(key))out.set(key,{name,kind,lat:p.lat,lon:p.lon,days:[]});if(day&&!out.get(key).days.includes(day))out.get(key).days.push(day)}

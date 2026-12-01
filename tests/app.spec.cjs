@@ -16,11 +16,11 @@ async function openDay(page,title='Passeggiata a Tokyo') {
 test.beforeEach(async({page})=>{
  errors.set(page,[]);
  page.on('pageerror', e=>errors.get(page).push(e.message));
- await page.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{
+ await page.route('https://api.open-meteo.com/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{
  daily:{time:['2099-05-19','2099-05-20'],weather_code:[0,61],temperature_2m_max:[22,19],temperature_2m_min:[15,12],precipitation_probability_max:[5,80],wind_speed_10m_max:[10,20]},
  hourly:{time:['2099-05-19T07:00','2099-05-20T07:00'],cloud_cover:[10,90],visibility:[10000,1000],precipitation_probability:[5,80]}
  }}));
- await page.route('https://*.wikipedia.org/w/api.php?**',r=>r.fulfill({json:{query:{pages:[{title:'Tokyo',extract:'Test enciclopedico sintetico.',fullurl:'https://it.wikipedia.org/wiki/Tokyo'}]}}}));
+ await page.route('https://*.wikipedia.org/w/api.php?**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{query:{pages:[{title:'Tokyo',extract:'Test enciclopedico sintetico.',fullurl:'https://it.wikipedia.org/wiki/Tokyo'}]}}}));
  await page.goto('/');
 });
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
