@@ -1,12 +1,13 @@
-# Tabi Suica (Android)
-Piccola app che legge saldo e ultimi movimenti di una Suica fisica via FeliCa (NFC-F) e li salva in un JSON da importare in Tabi (Strumenti → Suica → Importa movimenti).
+# Tabi per Android
+App Android che contiene Tabi (carica la versione web da GitHub Pages in una WebView) e aggiunge ciò che il browser non può fare: **leggere una Suica fisica via FeliCa (NFC-F)**. In Tabi → Strumenti → Suica compare il pulsante "Leggi la Suica": la carta viene letta e i movimenti importati direttamente, con allineamento del saldo.
 
-- `core/`: logica pura Kotlin (comandi FeliCa, parsing della cronologia) con test JVM: `gradle -PcoreOnly :core:test`.
-- `app/`: app Android (una sola schermata, nessuna dipendenza AndroidX).
-- Build: GitHub Actions (`Tabi Suica Android`) produce l'artifact `tabi-suica-apk` (APK debug).
-- Installazione: scarica `tabi-suica.apk` dalla release `suica-latest` (pagina Releases del repository; aggiornata a ogni build di `main`) oppure dall'artifact, consenti "installa da fonti sconosciute". L'APK debug è firmato con la chiave di debug inclusa in `app/debug.keystore` (non segreta, solo per sideload): i nuovi APK si installano sopra i precedenti. Se hai installato la prima versione (firmata con un'altra chiave), disinstallala una volta.
+- `core/`: logica pura Kotlin (comandi FeliCa, parsing della cronologia) con test JVM.
+- `app/`: la WebView, il ponte `window.TabiNative` (scansione Suica, salvataggio backup in Download) e la gestione di file, link esterni e posizione.
+- L'indirizzo di Tabi è la costante `HOME` in `MainActivity.kt` (`https://filippomenegatti.github.io/tabi-2027/`): cambialo se usi un dominio diverso.
+- Build: GitHub Actions (`Tabi Suica Android`). Su `main` l'APK viene pubblicato nella release `suica-latest` (Releases → `tabi-suica.apk`); sugli altri branch resta come artifact.
+- Firma: chiave di debug inclusa in `app/debug.keystore` (non segreta, solo sideload), quindi i nuovi APK si aggiornano sopra i precedenti.
 - Sola lettura: l'app non scrive sulla carta e non può ricaricarla.
-- Limiti: la cronologia ha al massimo 20 voci; il movimento più vecchio non ha importo (serve il saldo precedente). Le stazioni sono mostrate come codici linea-stazione, non come nomi.
-- Non provata su dispositivo reale: il formato dei blocchi segue la struttura nota della cronologia Suica e va verificato con la tua carta.
+- Dati: la WebView ha il suo archivio, separato da quello di Chrome/PWA. Per portare il viaggio nell'app usa il cloud (Altro → Account) oppure esporta il backup dal browser e importalo nell'app.
+- Limiti: la cronologia ha al massimo 20 voci; il movimento più vecchio non ha importo. Le stazioni sono codici linea-stazione, non nomi.
 
 Test locale del solo parser senza Android SDK: copia la cartella, rimuovi la riga `com.android.application` da `build.gradle.kts` e lancia `gradle -PcoreOnly :core:test`.
