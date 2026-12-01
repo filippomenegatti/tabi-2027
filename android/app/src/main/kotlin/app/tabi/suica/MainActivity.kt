@@ -97,6 +97,20 @@ class MainActivity : Activity() {
                 return true
             }
 
+            // WebView shows no dialogs by itself: without these, confirm() silently answers "no".
+            override fun onJsAlert(view: WebView, url: String, msg: String, result: android.webkit.JsResult): Boolean {
+                android.app.AlertDialog.Builder(this@MainActivity).setMessage(msg).setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }.show()
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String, msg: String, result: android.webkit.JsResult): Boolean {
+                android.app.AlertDialog.Builder(this@MainActivity).setMessage(msg).setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }.show()
+                return true
+            }
+
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
                 if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false)
@@ -191,7 +205,7 @@ class MainActivity : Activity() {
             for (range in listOf(0..9, 10..19)) {
                 blocks += FeliCa.parseReadResponse(nfcF.transceive(FeliCa.readCommand(tag.id, FeliCa.SERVICE_HISTORY, range)))
             }
-            val json = SuicaHistory.toJson(SuicaHistory.parse(blocks))
+            val json = SuicaHistory.toJson(SuicaHistory.parse(blocks), tag.id.joinToString("") { "%02X".format(it) })
             runOnUiThread { stopScan() }
             send(JSONObject(json).put("type", "result"))
         } catch (e: FeliCaException) {

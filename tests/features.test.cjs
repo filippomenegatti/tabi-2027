@@ -21,7 +21,14 @@ const checks=(function runChecks(F){
  check(F.morning(data,"2099-05-11")===null,"Fuji: data assente");
  check(F.dayRisk(data,date).label==="Criticità da verificare","montagna: pioggia");
  check(F.dayRisk(data,"2099-05-11")===null,"montagna: data assente");
- {let n=0;const id=()=>"s"+(++n),tr={};const s=F.suica(tr);check(F.suicaBalance(s)===0&&s.low===1000,"Suica: stato iniziale");
+ {let n=0;const id=()=>"s"+(++n),tr={};const s=F.suicaStore(tr).cards[0];check(F.suicaBalance(s)===0&&s.low===1000&&s.id==="suica-main","Suica: stato iniziale");
+  const legacy={suica:{opening:500,low:200,entries:[{id:"e1",date:"2099-05-10",type:"ride",amount:-210,text:""}]}};const mig=F.suicaStore(legacy);
+  check(mig.cards.length===1&&mig.cards[0].id==="suica-main"&&F.suicaBalance(mig.cards[0])===290&&mig.cards[0].low===200,"Suica: migrazione dal formato a carta singola");
+  check(F.suicaStore(legacy)===legacy.suica&&legacy.suica.cards.length===1,"Suica: migrazione idempotente");
+  const two=F.suicaNewCard(mig,"  Viaggio 2  ","01AB",id()),three=F.suicaNewCard(mig,"","",id());
+  check(mig.cards.length===3&&two.name==="Viaggio 2"&&three.name==="Suica 3","Suica: nuove carte con nickname");
+  check(F.suicaFind(mig,"01AB")===two&&F.suicaFind(mig,"")===null&&F.suicaFind(mig,"ZZ")===null,"Suica: ricerca per ID carta");
+  check(F.suicaBalance(two)===0&&F.suicaBalance(mig.cards[0])===290,"Suica: le carte hanno saldi indipendenti");
   s.opening=1000;check(F.suicaAdd(s,{date:"2099-05-10",type:"topup",amount:3000},id()).ok&&F.suicaBalance(s)===4000,"Suica: ricarica");
   check(F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:210},id()).ok&&F.suicaBalance(s)===3790,"Suica: corsa riduce il saldo");
   check(!F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:-5},id()).ok&&!F.suicaAdd(s,{date:"bad",type:"ride",amount:5},id()).ok&&!F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:99999},id()).ok,"Suica: input non validi rifiutati");

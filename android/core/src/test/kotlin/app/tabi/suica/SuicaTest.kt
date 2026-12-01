@@ -72,4 +72,9 @@ class SuicaTest {
         val json = SuicaHistory.toJson(SuicaReading(500, listOf(SuicaEntry("2026-05-20", "ride", 210, "a \"b\"")), 0))
         assertEquals("{\"balance\":500,\"entries\":[{\"date\":\"2026-05-20\",\"type\":\"ride\",\"amount\":210,\"text\":\"a \\\"b\\\"\"}]}", json)
     }
+
+    @Test fun jsonCarriesCardId() {
+        val json = SuicaHistory.toJson(SuicaReading(207, emptyList(), 0), "01100A1073232508")
+        assertEquals("{\"cardId\":\"01100A1073232508\",\"balance\":207,\"entries\":[]}", json)
+    }
 }
