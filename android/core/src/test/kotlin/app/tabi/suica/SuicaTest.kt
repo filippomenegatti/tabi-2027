@@ -58,6 +58,16 @@ class SuicaTest {
         assertFailsWith<FeliCaException> { SuicaHistory.parse(listOf(ByteArray(16))) }
     }
 
+    @Test fun busAndShopTopupLabels() {
+        val r = SuicaHistory.parse(listOf(
+            block(0x46, 2026, 5, 22, 3000, 3),   // balance went up through a shop counter: a top-up
+            block(0x0D, 2026, 5, 21, 1000, 2),   // bus: no station codes
+            block(0x01, 2026, 5, 20, 1230, 1),
+        ))
+        assertEquals("Suica #3 ricarica", r.entries[0].text); assertEquals("topup", r.entries[0].type)
+        assertEquals("Suica #2 bus", r.entries[1].text); assertEquals(230, r.entries[1].amount)
+    }
+
     @Test fun jsonMatchesTabiImportFormat() {
         val json = SuicaHistory.toJson(SuicaReading(500, listOf(SuicaEntry("2026-05-20", "ride", 210, "a \"b\"")), 0))
         assertEquals("{\"balance\":500,\"entries\":[{\"date\":\"2026-05-20\",\"type\":\"ride\",\"amount\":210,\"text\":\"a \\\"b\\\"\"}]}", json)

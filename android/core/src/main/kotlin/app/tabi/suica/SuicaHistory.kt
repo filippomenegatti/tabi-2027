@@ -7,6 +7,8 @@ data class SuicaReading(val balance: Int, val entries: List<SuicaEntry>, val ski
 
 object SuicaHistory {
     private val PURCHASE = setOf(0x46, 0x49, 0x4A, 0x4B)
+    // Bus / tram operations: the "station" bytes are not station codes there.
+    private val BUS = setOf(0x0D, 0x0F, 0x1F, 0x23)
 
     private fun label(process: Int) = when (process) {
         0x01 -> "tariffa"
@@ -14,7 +16,7 @@ object SuicaHistory {
         0x03 -> "biglietto"
         0x04 -> "correzione tariffa"
         0x05 -> "uscita corretta"
-        0x0F -> "bus"
+        in BUS -> "bus"
         0x14 -> "ricarica automatica"
         0x46 -> "acquisto"
         0x49 -> "acquisto"
@@ -46,8 +48,8 @@ object SuicaHistory {
                 process in PURCHASE -> "purchase"
                 else -> "ride"
             }
-            val route = if (type == "ride" && process != 0x0F) " %02X-%02X>%02X-%02X".format(u8(b, 6), u8(b, 7), u8(b, 8), u8(b, 9)) else ""
-            entries.add(SuicaEntry("%04d-%02d-%02d".format(year, month, day), type, Math.abs(delta), "Suica #$seq ${label(process)}$route"))
+            val route = if (type == "ride" && process !in BUS) " %02X-%02X>%02X-%02X".format(u8(b, 6), u8(b, 7), u8(b, 8), u8(b, 9)) else ""
+            entries.add(SuicaEntry("%04d-%02d-%02d".format(year, month, day), type, Math.abs(delta), "Suica #$seq ${if (type == "topup") "ricarica" else label(process)}$route"))
         }
         return SuicaReading(balance(used[0]), entries, skipped)
     }
