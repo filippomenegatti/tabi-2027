@@ -4,7 +4,7 @@ const fixture = require('./fixture.cjs');
 
 const errors = new WeakMap();
 const nav = (page, name) => page.getByRole('navigation').getByRole('button',{name:new RegExp(name)});
-const more = async (page,name) => {await nav(page,'Altro').click();await page.getByRole('button',{name,exact:true}).click()};
+const more = async (page,name) => {await nav(page,'Strumenti').click();await page.getByRole('button',{name,exact:true}).click()};
 async function importTrip(page) {
  await page.locator('input[type=file]').setInputFiles({name:'demo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await expect(page.getByRole('heading',{name:fixture.title,exact:true})).toBeVisible();
@@ -41,7 +41,7 @@ test('import, navigation and screenshots',async({page},info)=>{
  await more(page,'Voli, hotel e contatti');
  await expect(page.getByRole('heading',{name:'Hotel dimostrativo'})).toBeVisible();
  await expect(page.getByText('Volo dimostrativo',{exact:true})).toBeVisible();
- await more(page,'Meteo delle destinazioni');
+ await more(page,'Meteo');
  await expect(page.getByRole('heading',{name:'Meteo · Kawaguchiko'})).toBeVisible();
  await expect(page.getByText(/nuvolosità media/).first()).toBeVisible();
  await page.screenshot({path:info.outputPath('meteo.png'),fullPage:true});
@@ -106,7 +106,7 @@ test('rejects invalid import and exports valid backup',async({page},info)=>{
  await page.locator('input[type=file]').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"schema":999}')});
  await expect(page.getByRole('status')).toContainText('File non valido');
  await importTrip(page);
- await nav(page,'Altro').click();
+ await page.getByRole('button',{name:'Impostazioni'}).click();
  const downloadPromise=page.waitForEvent('download');
  await page.getByRole('button',{name:'Esporta backup JSON'}).click();
  const download=await downloadPromise;

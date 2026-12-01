@@ -9,10 +9,10 @@ test('import keeps an automatic copy that can be restored, and ids are assigned'
  await expect(page.getByRole('heading',{name:fixture.title,exact:true})).toBeVisible();
  const ids=await page.evaluate(()=>JSON.parse(localStorage.getItem('tabi-trip-v1')).days[0].activities.every(a=>typeof a.id==='string'));
  expect(ids).toBe(true);
- await page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+ await page.getByRole('button',{name:'Impostazioni'}).click();
  await file(page,{...fixture,title:'Secondo viaggio demo'});
  await expect(page.getByRole('heading',{name:'Secondo viaggio demo',exact:true})).toBeVisible();
- await page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+ await page.getByRole('button',{name:'Impostazioni'}).click();
  await expect(page.getByText('Copie automatiche',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ripristina'}).first().click();
  await expect(page.getByRole('heading',{name:fixture.title,exact:true})).toBeVisible();

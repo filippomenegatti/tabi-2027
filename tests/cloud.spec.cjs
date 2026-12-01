@@ -31,7 +31,7 @@ test('shared cloud login, upload, download and conflict protection', async ({bro
   if(importLocal){
    await page.locator('input[type=file]').setInputFiles({name:'demo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
    await expect(page.getByRole('heading',{name:fixture.title,exact:true})).toBeVisible();
-   await page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+   await page.getByRole('button',{name:'Impostazioni'}).click();
    await page.getByRole('button',{name:'Account e sincronizzazione'}).click();
   }else await page.getByRole('button',{name:'Accedi al cloud'}).click();
   if(!await page.getByLabel('Project URL').isVisible())await page.getByText('Configurazione Supabase',{exact:true}).click();
@@ -58,7 +58,7 @@ test('shared cloud login, upload, download and conflict protection', async ({bro
   await a.page.getByLabel('Codice prenotazione',{exact:true}).fill('LOCAL-DEMO');
   remote={...remote,revision:2,payload:{...remote.payload,title:'Remote demo'}};
   await a.page.getByLabel('Codice prenotazione',{exact:true}).blur();
-  await a.page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+  await a.page.getByRole('button',{name:'Impostazioni'}).click();
   await a.page.getByRole('button',{name:'Account e sincronizzazione'}).click();
   await a.page.getByRole('button',{name:'Sincronizza ora'}).click();
   // Different fields changed on both devices: merged automatically, nothing lost.
@@ -71,7 +71,7 @@ test('shared cloud login, upload, download and conflict protection', async ({bro
   await a.page.getByLabel('Codice prenotazione',{exact:true}).fill('LOCAL-2');
   remote={...remote,revision:4,payload:{...remote.payload,transports:remote.payload.transports.map((t,i)=>i===0?{...t,reference:'REMOTE-X'}:t)}};
   await a.page.getByLabel('Codice prenotazione',{exact:true}).blur();
-  await a.page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+  await a.page.getByRole('button',{name:'Impostazioni'}).click();
   await a.page.getByRole('button',{name:'Account e sincronizzazione'}).click();
   await a.page.getByRole('button',{name:'Sincronizza ora'}).click();
   await expect(a.page.locator('#cloud-status')).toContainText('Conflitto');
