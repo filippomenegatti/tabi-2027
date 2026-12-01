@@ -54,6 +54,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        actionBar?.hide()
         adapter = NfcAdapter.getDefaultAdapter(this)
         web = WebView(this)
         web.setBackgroundColor(Color.parseColor("#151c27"))
