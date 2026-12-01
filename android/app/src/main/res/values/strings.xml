@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tabi</string>
+    <string name="title_activity_main">Tabi</string>
+    <string name="package_name">com.tabi.travel</string>
+    <string name="custom_url_scheme">com.tabi.travel</string>
+</resources>

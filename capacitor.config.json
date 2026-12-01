@@ -1,0 +1,6 @@
+{
+  "appId": "com.tabi.travel",
+  "appName": "Tabi",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
