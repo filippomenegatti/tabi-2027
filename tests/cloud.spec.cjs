@@ -61,11 +61,24 @@ test('shared cloud login, upload, download and conflict protection', async ({bro
   await a.page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
   await a.page.getByRole('button',{name:'Account e sincronizzazione'}).click();
   await a.page.getByRole('button',{name:'Sincronizza ora'}).click();
-  await expect(a.page.locator('#cloud-status')).toContainText('Conflitto');
+  // Different fields changed on both devices: merged automatically, nothing lost.
+  await expect(a.page.locator('#cloud-status')).toContainText('revisione 3');
   expect(remote.payload.title).toBe('Remote demo');
-  expect(remote.revision).toBe(2);
+  expect(remote.payload.transports[0].reference).toBe('LOCAL-DEMO');
+  // Same field changed on both devices: conflict, nothing overwritten.
+  await a.page.getByRole('navigation').getByRole('button',{name:/Trasporti/}).click();
+  await a.page.getByText('Dettagli e compilazione',{exact:true}).click();
+  await a.page.getByLabel('Codice prenotazione',{exact:true}).fill('LOCAL-2');
+  remote={...remote,revision:4,payload:{...remote.payload,transports:remote.payload.transports.map((t,i)=>i===0?{...t,reference:'REMOTE-X'}:t)}};
+  await a.page.getByLabel('Codice prenotazione',{exact:true}).blur();
+  await a.page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
+  await a.page.getByRole('button',{name:'Account e sincronizzazione'}).click();
+  await a.page.getByRole('button',{name:'Sincronizza ora'}).click();
+  await expect(a.page.locator('#cloud-status')).toContainText('Conflitto');
+  expect(remote.revision).toBe(4);
+  expect(remote.payload.transports[0].reference).toBe('REMOTE-X');
   const local=await a.page.evaluate(()=>JSON.parse(localStorage.getItem('tabi-trip-v1')));
-  expect(local.transports[0].reference).toBe('LOCAL-DEMO');
+  expect(local.transports[0].reference).toBe('LOCAL-2');
   expect(a.errors).toEqual([]);
   expect(b.errors).toEqual([]);
  } finally {await Promise.all(contexts.map(c=>c.close()))}
