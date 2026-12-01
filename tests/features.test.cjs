@@ -21,6 +21,17 @@ const checks=(function runChecks(F){
  check(F.morning(data,"2099-05-11")===null,"Fuji: data assente");
  check(F.dayRisk(data,date).label==="Criticità da verificare","montagna: pioggia");
  check(F.dayRisk(data,"2099-05-11")===null,"montagna: data assente");
+ {let n=0;const id=()=>"s"+(++n),tr={};const s=F.suica(tr);check(F.suicaBalance(s)===0&&s.low===1000,"Suica: stato iniziale");
+  s.opening=1000;check(F.suicaAdd(s,{date:"2099-05-10",type:"topup",amount:3000},id()).ok&&F.suicaBalance(s)===4000,"Suica: ricarica");
+  check(F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:210},id()).ok&&F.suicaBalance(s)===3790,"Suica: corsa riduce il saldo");
+  check(!F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:-5},id()).ok&&!F.suicaAdd(s,{date:"bad",type:"ride",amount:5},id()).ok&&!F.suicaAdd(s,{date:"2099-05-10",type:"ride",amount:99999},id()).ok,"Suica: input non validi rifiutati");
+  check(F.suicaSetBalance(s,3500,"2099-05-11",id()).ok&&F.suicaBalance(s)===3500&&s.entries.at(-1).type==="adjust","Suica: allineamento saldo");
+  check(!F.suicaSetBalance(s,-1,"2099-05-11",id()).ok,"Suica: saldo negativo rifiutato");
+  const before=s.entries.length,r=F.suicaImport(s,[{date:"2099-05-12",type:"ride",amount:180,text:"A-B"},{date:"2099-05-12",type:"ride",amount:180,text:"A-B"},{date:"x",type:"ride",amount:1},null],id);
+  check(r.ok&&r.added===1&&r.skipped===1&&r.invalid===2&&s.entries.length===before+1,"Suica: import con duplicati e righe non valide");
+  const again=F.suicaImport(s,[{date:"2099-05-12",type:"ride",amount:180,text:"A-B"}],id);check(again.added===0&&again.skipped===1,"Suica: import idempotente");
+  const led=F.suicaLedger(s);check(led.at(-1).balance===F.suicaBalance(s),"Suica: registro coerente col saldo");
+  check(new Set(s.entries.map(e=>e.id)).size===s.entries.length,"Suica: id unici")}
  check(F.extras(fixture).goshuin.length===0,"compatibilità schema storico");
  F.extras(fixture).food.push({name:"Soba"});check(F.extras(fixture).food.length===1,"registro non azzerato");
  return tests;

@@ -1,3 +1,7 @@
 node_modules/
 playwright-report/
 test-results/
+android/.gradle/
+android/build/
+android/*/build/
+android/local.properties

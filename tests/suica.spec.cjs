@@ -1,0 +1,42 @@
+const {test,expect}=require('@playwright/test');
+const base=require('./fixture.cjs');
+const nav=(p,n)=>p.getByRole('navigation').getByRole('button',{name:new RegExp(n)});
+test.beforeEach(async({page})=>{
+ await page.goto('/');
+ await page.locator('input[type=file]').setInputFiles({name:'demo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(base))});
+ await expect(page.getByRole('heading',{name:base.title,exact:true})).toBeVisible();
+ await nav(page,'Strumenti').click();
+ await page.getByRole('button',{name:'Suica',exact:true}).click();
+});
+test('Suica ledger tracks balance, budget link, alignment and persistence',async({page})=>{
+ await expect(page.getByRole('heading',{name:'Suica',level:1})).toBeVisible();
+ await page.getByLabel('Tipo').selectOption('topup');
+ await page.getByLabel('Importo (yen)').fill('3000');
+ await page.getByLabel('Registra la ricarica anche nel budget (spese)').check();
+ await page.getByRole('button',{name:'Aggiungi',exact:true}).click();
+ await expect(page.locator('.big')).toContainText(/3\D?000/);
+ await page.getByLabel('Tipo').selectOption('ride');
+ await page.getByLabel('Importo (yen)').fill('210');
+ await page.getByRole('button',{name:'Aggiungi',exact:true}).click();
+ await expect(page.locator('.big')).toContainText(/2\D?790/);
+ await page.getByLabel('Saldo letto sulla carta o alla macchina').fill('2500');
+ await page.getByRole('button',{name:'Allinea saldo'}).click();
+ await expect(page.locator('.big')).toContainText(/2\D?500/);
+ await page.reload();
+ await nav(page,'Strumenti').click();
+ await page.getByRole('button',{name:'Suica',exact:true}).click();
+ await expect(page.locator('.big')).toContainText(/2\D?500/);
+ const trip=await page.evaluate(()=>JSON.parse(localStorage.getItem('tabi-trip-v1')));
+ expect(trip.expenses.some(x=>x.name.startsWith('Ricarica Suica')&&x.cost===3000&&x.currency==='JPY')).toBe(true);
+});
+test('Suica import aligns the balance read from the card',async({page})=>{
+ const file={balance:207,entries:[{date:'2099-05-19',type:'topup',amount:2000,text:'Suica #1'},{date:'2099-05-19',type:'ride',amount:230,text:'Suica #2 bus'}]};
+ await page.getByLabel('Importa movimenti Suica').setInputFiles({name:'suica.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+ await expect(page.locator('#notice')).toContainText('saldo allineato');
+ await expect(page.locator('.big')).toContainText(/207/);
+});
+test('Suica import skips duplicates and invalid rows',async({page})=>{
+ const rows=[{date:'2099-05-19',type:'ride',amount:180,text:'A-B'},{date:'2099-05-19',type:'ride',amount:180,text:'A-B'},{date:'bad',type:'ride',amount:1}];
+ await page.getByLabel('Importa movimenti Suica').setInputFiles({name:'suica.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))});
+ await expect(page.locator('#notice')).toContainText('1 aggiunti, 1 già presenti, 1 non validi');
+});

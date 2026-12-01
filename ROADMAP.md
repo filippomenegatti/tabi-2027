@@ -18,3 +18,8 @@ Feature-complete release candidate. Calendar-anchored activities and birthday ti
 
 ## v1.1
 Merge a tre vie delle modifiche cloud con id stabili, sessione cloud opzionalmente persistente, copie automatiche ripristinabili, validazione import più rigorosa, service worker con timeout di rete, CI Playwright funzionante. Ancora aperti: validazione su dispositivo reale e API esterne reali.
+
+## Suica
+- Fase A (fatta): registro manuale nella PWA, dati nel JSON del viaggio (sync e backup inclusi).
+- Fase B (in verifica): app Android in `android/` (lettore FeliCa, export JSON, APK da GitHub Actions). Da provare su dispositivo reale.
+- Ricarica con carta o Google Pay: non fattibile per una Suica fisica in un'app terza (scrittura con chiavi JR East); resta stazione/macchine.
