@@ -8,3 +8,5 @@ Piccola app che legge saldo e ultimi movimenti di una Suica fisica via FeliCa (N
 - Sola lettura: l'app non scrive sulla carta e non può ricaricarla.
 - Limiti: la cronologia ha al massimo 20 voci; il movimento più vecchio non ha importo (serve il saldo precedente). Le stazioni sono mostrate come codici linea-stazione, non come nomi.
 - Non provata su dispositivo reale: il formato dei blocchi segue la struttura nota della cronologia Suica e va verificato con la tua carta.
+
+Test locale del solo parser senza Android SDK: copia la cartella, rimuovi la riga `com.android.application` da `build.gradle.kts` e lancia `gradle -PcoreOnly :core:test`.
