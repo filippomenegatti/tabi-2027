@@ -5,7 +5,7 @@ test('guide search, local content and licensed photo metadata',async({page})=>{
  demo.days[0].activities.push({text:'Visita a un castello',wiki:'Castello di Matsumoto',done:false});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://*.wikipedia.org/w/api.php?**',async r=>{
-  const q=new URL(r.request().url).searchParams;
+  const q=new URL(r.request().url()).searchParams;
   expect(Number(q.get('exchars'))).toBeLessThanOrEqual(1200);
   await r.fulfill({headers:{'access-control-allow-origin':'*'},json:{query:{pages:[{title:'Castello di Matsumoto',extract:'Estratto di prova.',fullurl:'https://it.wikipedia.org/wiki/Castello_di_Matsumoto',pageimage:'Example.jpg'}]}}});
  });
