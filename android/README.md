@@ -1,0 +1,10 @@
+# Tabi Suica (Android)
+Piccola app che legge saldo e ultimi movimenti di una Suica fisica via FeliCa (NFC-F) e li salva in un JSON da importare in Tabi (Strumenti → Suica → Importa movimenti).
+
+- `core/`: logica pura Kotlin (comandi FeliCa, parsing della cronologia) con test JVM: `gradle -PcoreOnly :core:test`.
+- `app/`: app Android (una sola schermata, nessuna dipendenza AndroidX).
+- Build: GitHub Actions (`Tabi Suica Android`) produce l'artifact `tabi-suica-apk` (APK debug).
+- Installazione: scarica l'APK dall'artifact, consenti "installa da fonti sconosciute". L'APK debug è firmato con una chiave diversa a ogni build: per aggiornare, disinstalla prima la versione precedente.
+- Sola lettura: l'app non scrive sulla carta e non può ricaricarla.
+- Limiti: la cronologia ha al massimo 20 voci; il movimento più vecchio non ha importo (serve il saldo precedente). Le stazioni sono mostrate come codici linea-stazione, non come nomi.
+- Non provata su dispositivo reale: il formato dei blocchi segue la struttura nota della cronologia Suica e va verificato con la tua carta.
