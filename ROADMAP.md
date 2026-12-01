@@ -1,0 +1,11 @@
+# Roadmap Tabi
+- v0.1: base, itinerario, trasporti, spese semplici e test browser.
+- v0.2: cloud condiviso; avvio reale confermato dall'utente.
+- v0.3: guida culturale ricercabile, schede locali, Wikipedia e foto con attribuzione.
+- v0.4: mappa interattiva, filtri per giornata, posizione solo su richiesta.
+- v0.5: attività e giornate flessibili, gestione delle prenotazioni associate.
+- v0.6: meteo avanzato, confronto Fuji e alternative Kamikochi.
+- v0.7: goshuin, wishlist shopping, food passport.
+- v0.8: promemoria essenziali, verifiche pratiche e polish; opzionale.
+- v1.0: test reali, backup, accessibilità e offline.
+Dashboard finanziaria avanzata esclusa. Mantenere il registro spese attuale.

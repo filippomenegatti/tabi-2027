@@ -34,6 +34,7 @@ test('shared cloud login, upload, download and conflict protection', async ({bro
    await page.getByRole('navigation').getByRole('button',{name:/Altro/}).click();
    await page.getByRole('button',{name:'Account e sincronizzazione'}).click();
   }else await page.getByRole('button',{name:'Accedi al cloud'}).click();
+  if(!await page.getByLabel('Project URL').isVisible())await page.getByText('Configurazione Supabase',{exact:true}).click();
   await page.getByLabel('Project URL').fill('https://demo.supabase.co');
   await page.getByLabel('Chiave pubblicabile').fill('sb_publishable_fake');
   await page.getByRole('button',{name:'Salva configurazione'}).click();
