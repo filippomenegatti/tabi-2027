@@ -4,4 +4,8 @@ Travel planner mobile-first. I dati personali non sono inclusi nella repository 
 
 GitHub Pages: Settings → Pages → Deploy from a branch → main / (root).
 
-MVP: itinerario, trasporti, checklist, meteo, budget, guida. Sincronizzazione autenticata prevista in una release successiva.
+Funzioni: itinerario, trasporti, checklist, meteo, budget, guida, mappa, passaporti, Fuji Monitor, aspetto personalizzabile.
+
+Sincronizzazione cloud opzionale (Supabase, vedi `supabase/README.md`): le modifiche di dispositivi diversi vengono unite per elemento (merge a tre vie, ogni attività/voce ha un `id`); il conflitto viene segnalato solo se lo stesso dato cambia su entrambi i lati. Prima di importazioni, ripristini e aggiornamenti dal cloud l'app conserva le ultime 3 copie locali (Altro → Copie automatiche). Il login può essere ricordato sul dispositivo (opzionale).
+
+Test: `npm test` (Playwright), `node tests/features.test.cjs`, `node tests/merge.test.cjs`.

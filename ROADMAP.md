@@ -15,3 +15,6 @@ Map with optional online tiles and local list; safe final-Tokyo swaps and activi
 
 ## v1.0 RC1
 Feature-complete release candidate. Calendar-anchored activities and birthday titles survive swaps, the Alpine monitor shows weather and plan B, and hotel pins use private trip data rather than hardcoded hotel details. Automated unit and browser regression tests are included. Real device, deployment and real external API checks remain open.
+
+## v1.1
+Merge a tre vie delle modifiche cloud con id stabili, sessione cloud opzionalmente persistente, copie automatiche ripristinabili, validazione import più rigorosa, service worker con timeout di rete, CI Playwright funzionante. Ancora aperti: validazione su dispositivo reale e API esterne reali.
