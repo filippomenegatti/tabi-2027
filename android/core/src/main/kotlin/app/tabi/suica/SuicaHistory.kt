@@ -55,8 +55,8 @@ object SuicaHistory {
     }
 
     /** JSON in the format accepted by Tabi (Suica > Importa movimenti). */
-    fun toJson(r: SuicaReading): String =
-        "{\"balance\":${r.balance},\"entries\":[" + r.entries.joinToString(",") {
+    fun toJson(r: SuicaReading, cardId: String? = null): String =
+        "{" + (if (cardId.isNullOrEmpty()) "" else "\"cardId\":\"${escape(cardId)}\",") + "\"balance\":${r.balance},\"entries\":[" + r.entries.joinToString(",") {
             "{\"date\":\"${it.date}\",\"type\":\"${it.type}\",\"amount\":${it.amount},\"text\":\"${escape(it.text)}\"}"
         } + "]}"
 

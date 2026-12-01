@@ -40,3 +40,8 @@ test('Suica import skips duplicates and invalid rows',async({page})=>{
  await page.getByLabel('Importa movimenti Suica').setInputFiles({name:'suica.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))});
  await expect(page.locator('#notice')).toContainText('1 aggiunti, 1 già presenti, 1 non validi');
 });
+
+test('without the Android app the scan card explains the limit',async({page})=>{
+ await expect(page.getByText(/serve l'app Tabi per Android/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Leggi la Suica'})).toHaveCount(0);
+});

@@ -45,7 +45,14 @@ window.TABI_FEATURES = (function createTabiFeatures(){
 
  // Suica: opening balance + signed movements in yen. Entries carry ids so cloud merge works per item.
  const SUICA_TYPES={topup:"Ricarica",ride:"Corsa",purchase:"Acquisto",adjust:"Correzione"},SUICA_MAX=20000,SUICA_ROWS=500;
- function suica(trip){const s=trip.suica;if(!s||typeof s!=="object"||Array.isArray(s))trip.suica={opening:0,low:1000,entries:[]};const v=trip.suica;if(!Number.isFinite(v.opening))v.opening=0;if(!Number.isFinite(v.low))v.low=1000;if(!Array.isArray(v.entries))v.entries=[];return v}
+ // trip.suica = {cards:[{id,name,cardId,opening,low,entries}]}. cardId is the card's FeliCa IDm (empty for manual cards).
+ // The single-card shape used by earlier versions is migrated in place, with a fixed id so devices migrate identically.
+ function suicaStore(trip){let s=trip.suica;if(!s||typeof s!=="object"||Array.isArray(s))s=trip.suica={cards:[]};if(!Array.isArray(s.cards)){const legacy={id:"suica-main",name:"Suica",cardId:"",opening:Number.isFinite(s.opening)?s.opening:0,low:Number.isFinite(s.low)?s.low:1000,entries:Array.isArray(s.entries)?s.entries:[]};s=trip.suica={cards:[legacy]}}
+  if(!s.cards.length)s.cards.push({id:"suica-main",name:"Suica",cardId:"",opening:0,low:1000,entries:[]});
+  for(const c of s.cards){if(typeof c.name!=="string"||!c.name.trim())c.name="Suica";if(typeof c.cardId!=="string")c.cardId="";if(!Number.isFinite(c.opening))c.opening=0;if(!Number.isFinite(c.low))c.low=1000;if(!Array.isArray(c.entries))c.entries=[]}
+  return s}
+ const suicaFind=(store,cardId)=>cardId?store.cards.find(c=>c.cardId===cardId)||null:null;
+ function suicaNewCard(store,name,cardId,id){const clean=String(name||"").trim().slice(0,60)||"Suica "+(store.cards.length+1);const c={id,name:clean,cardId:String(cardId||""),opening:0,low:1000,entries:[]};store.cards.push(c);return c}
  const suicaDelta=(type,amount)=>{const n=Math.round(Math.abs(Number(amount)));return type==="topup"?n:type==="adjust"?Math.round(Number(amount)):-n};
  function suicaLedger(s){const rows=s.entries.map((e,i)=>({e,i})).sort((a,b)=>String(a.e.date).localeCompare(String(b.e.date))||a.i-b.i);let bal=s.opening;return rows.map(({e})=>{bal+=Number(e.amount)||0;return {entry:e,balance:bal}})}
  const suicaBalance=s=>s.opening+s.entries.reduce((t,e)=>t+(Number(e.amount)||0),0);
@@ -53,5 +60,5 @@ window.TABI_FEATURES = (function createTabiFeatures(){
  function suicaSetBalance(s,target,date,id){const t=Math.round(Number(target));if(!Number.isFinite(t)||t<0||t>SUICA_MAX)return {ok:false,reason:"Saldo non valido (0-"+SUICA_MAX+" yen)."};const diff=t-suicaBalance(s);if(!diff)return {ok:true,entry:null};return suicaAdd(s,{date,type:"adjust",amount:diff,text:"Saldo allineato"},id)}
  // rows: [{date,type,amount,text}] with positive amounts for topup/ride/purchase. Skips duplicates, reports invalid rows.
  function suicaImport(s,rows,newId){if(!Array.isArray(rows))return {ok:false,reason:"Formato non valido."};if(rows.length>SUICA_ROWS)return {ok:false,reason:"Massimo "+SUICA_ROWS+" righe."};const key=e=>[e.date,e.type,e.amount,e.text||""].join("|"),seen=new Set(s.entries.map(key));let added=0,skipped=0,invalid=0;for(const r of rows){if(!r||typeof r!=="object"){invalid++;continue}const tmp={entries:[]};const res=suicaAdd(tmp,{date:r.date,type:r.type,amount:r.amount,text:r.text||""},"x");if(!res.ok){invalid++;continue}if(seen.has(key(res.entry))){skipped++;continue}seen.add(key(res.entry));res.entry.id=newId();s.entries.push(res.entry);added++}return {ok:true,added,skipped,invalid}}
- return {point,distance,mapPoints,swapPlan,swapDays,moveActivity,morning,dayRisk,foods,extras,flexibleDay,fixedDate,hotelList,suica,suicaDelta,suicaLedger,suicaBalance,suicaAdd,suicaSetBalance,suicaImport,SUICA_TYPES,SUICA_MAX};
+ return {point,distance,mapPoints,swapPlan,swapDays,moveActivity,morning,dayRisk,foods,extras,flexibleDay,fixedDate,hotelList,suicaStore,suicaFind,suicaNewCard,suicaDelta,suicaLedger,suicaBalance,suicaAdd,suicaSetBalance,suicaImport,SUICA_TYPES,SUICA_MAX};
 })();
