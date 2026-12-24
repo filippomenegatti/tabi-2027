@@ -150,3 +150,18 @@ test('offline reload retains itinerary and saved transport',async({page,context,
  await expect(page.getByLabel('Codice prenotazione',{exact:true})).toHaveValue('OFFLINE-DEMO');
  await context.setOffline(false);
 });
+
+test('offline copy repairs itself after the caches are deleted',async({page,context,browserName})=>{
+ test.skip(browserName==='webkit','Service worker offline emulation is covered by Chromium; iOS offline requires real-device validation.');
+ await importTrip(page);
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ // The origin is shared with other apps, and browsers may evict caches: one online visit must be enough.
+ await page.evaluate(async()=>{for(const k of await caches.keys())await caches.delete(k)});
+ await page.reload();
+ await expect.poll(()=>page.evaluate(async()=>(await Promise.all(['./index.html','./app.js','./views.js','./style.css'].map(u=>caches.match(u)))).every(Boolean))).toBe(true);
+ await context.setOffline(true);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:fixture.title,exact:true})).toBeVisible();
+ await context.setOffline(false);
+});
