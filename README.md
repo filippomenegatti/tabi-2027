@@ -11,3 +11,6 @@ Sincronizzazione cloud opzionale (Supabase, vedi `supabase/README.md`): le modif
 Test: `npm test` (Playwright), `node tests/features.test.cjs`, `node tests/merge.test.cjs`.
 
 Suica (Strumenti → Suica): registro manuale di saldo, corse e ricariche in yen, con allineamento al saldo reale, avviso di saldo basso, import JSON `[{date,type,amount,text}]` e ricariche collegabili al budget. La PWA non legge la carta (Web NFC non supporta FeliCa) e non può ricaricarla.
+
+## Licenza
+[MIT](LICENSE)
