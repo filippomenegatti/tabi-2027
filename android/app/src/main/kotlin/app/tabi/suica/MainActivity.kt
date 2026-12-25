@@ -45,7 +45,12 @@ class MainActivity : Activity() {
             NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
     }
 
-    private fun sameApp(uri: Uri) = uri.scheme == "https" && uri.host == Uri.parse(HOME).host
+    // Only Tabi's own pages, not the other apps on the same github.io host. WebView URLs are already normalized,
+    // so comparing with HOME (which ends with a slash) also settles scheme and host.
+    private fun isTabi(url: String?) = url != null && url.startsWith(HOME)
+
+    // Whether the page now in the WebView is Tabi. The bridge does nothing for any other page.
+    @Volatile private var onTabi = false
 
     private fun openExternal(url: String?) {
         if (url.isNullOrBlank() || url == "about:blank") return
@@ -70,10 +75,12 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(), "TabiNative") // registered before loading, so the page sees it at startup
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (sameApp(request.url)) return false
+                if (isTabi(request.url.toString())) return false
                 openExternal(request.url.toString())
                 return true
             }
+
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { onTabi = isTabi(url) }
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
@@ -218,11 +225,11 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface fun startSuicaScan() { runOnUiThread { startScan() } }
+        @JavascriptInterface fun startSuicaScan() { if (onTabi) runOnUiThread { startScan() } }
         @JavascriptInterface fun stopSuicaScan() { runOnUiThread { stopScan() } }
 
         /** Saves a text file (backup) into Downloads. Returns true on success. */
-        @JavascriptInterface fun saveFile(name: String, text: String): Boolean = try {
+        @JavascriptInterface fun saveFile(name: String, text: String): Boolean = if (!onTabi) false else try {
             val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "tabi-backup.json" }
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, safe)
