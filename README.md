@@ -6,7 +6,7 @@ GitHub Pages: Settings → Pages → Deploy from a branch → main / (root).
 
 Funzioni: itinerario, trasporti, checklist, meteo, budget, guida, mappa, passaporti, Fuji Monitor, registro Suica, aspetto personalizzabile.
 
-Sincronizzazione cloud opzionale (Supabase, vedi `supabase/README.md`): le modifiche di dispositivi diversi vengono unite per elemento (merge a tre vie, ogni attività/voce ha un `id`); il conflitto viene segnalato solo se lo stesso dato cambia su entrambi i lati. Prima di importazioni, ripristini e aggiornamenti dal cloud l'app conserva le ultime 3 copie locali (Altro → Copie automatiche). Il login può essere ricordato sul dispositivo (opzionale).
+Sincronizzazione cloud opzionale (Supabase, vedi `supabase/README.md`): le modifiche di dispositivi diversi vengono unite per elemento (merge a tre vie, ogni attività/voce ha un `id`); il conflitto viene segnalato solo se lo stesso dato cambia su entrambi i lati. Prima di importazioni, ripristini e aggiornamenti dal cloud l'app conserva le ultime 3 copie locali (Impostazioni → Copie automatiche). Il login può essere ricordato sul dispositivo (opzionale).
 
 Test: `npm test` (Playwright), `node tests/features.test.cjs`, `node tests/merge.test.cjs`.
 
